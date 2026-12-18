@@ -33,35 +33,27 @@ namespace BudgetMgrServiceLibTest
             Func<Transaction, string> genDebitName = (currTrans) => $"*{currTrans.Description}*"; 
 
             var applyDateStamp = PropertyLens<Transaction, DateTime, Transaction>.Of(
-                currTrans => currTrans.DateStamp, 
-                (currTrans, dateStamp) => { 
-                    currTrans = currTrans with { DateStamp = dateStamp };
-                    return currTrans;
-                }
+                currTrans => currTrans.DateStamp,
+                (currTrans, dateStamp) => new Transaction(
+                    currTrans.Id, dateStamp, currTrans.TransType, currTrans.Description, currTrans.Amount)
             );
 
             var applyTransType = PropertyLens<Transaction, string, Transaction>.Of(
                 currTrans => currTrans.TransType,
-                (currTrans, transType) => {
-                    currTrans = currTrans with { TransType = transType };
-                    return currTrans;
-                }
+                (currTrans, transType) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, transType, currTrans.Description, currTrans.Amount)
             );
             
             var applyDebitName = PropertyLens<Transaction, string, Transaction>.Of(
                 currTrans => currTrans.Description,
-                (currTrans, debitName) => {
-                    currTrans = currTrans with { Description = debitName };
-                    return currTrans;
-                }
+                (currTrans, debitName) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, currTrans.TransType, debitName, currTrans.Amount)
             );
             
-            var applyAmount = PropertyLens<Transaction, double, Transaction >.Of(
+            var applyAmount = PropertyLens<Transaction, decimal, Transaction >.Of(
                 currTrans => currTrans.Amount,
-                (currTrans, amount) => { 
-                    currTrans = currTrans with { Amount = amount }; 
-                    return currTrans; 
-                }
+                (currTrans, amount) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, currTrans.TransType, currTrans.Description, amount)
             );
 
             var srcValueFns = new List<Func<Transaction, Transaction>> {
@@ -100,11 +92,8 @@ namespace BudgetMgrServiceLibTest
 
             var applyDebitName =  PropertyLens<Transaction, string, Transaction >.Of(
                 _currTrans => _currTrans.Description,
-                (_currTrans, debitName) =>
-                {
-                    _currTrans = _currTrans with { Description = debitName };
-                    return _currTrans;
-                }
+                (_currTrans, debitName) => new Transaction(
+                    _currTrans.Id, _currTrans.DateStamp, _currTrans.TransType, debitName, _currTrans.Amount)
             );
 
             var srcValueFns = new List<Func<Transaction, Transaction>> {

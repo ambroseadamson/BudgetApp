@@ -6,18 +6,20 @@ namespace BudgetMgrServiceLib.Generators
 {
     public static class TransactionSummaryGenerator
     {
-        public static TransactionSummary GenTransactionSummaryData(this IEnumerable<Transaction> transactionSrcData,
-                                                                   IEnumerable<string> incomeGroupNames,
-                                                                   IEnumerable<string> expenditureGroupNames)
+        extension(IEnumerable<Transaction> source)
         {
-            var incomeDetails = transactionSrcData.ToCreditDetails(incomeGroupNames);
-            var expenditureDetails = transactionSrcData.ToCreditDetails(expenditureGroupNames);
+            public TransactionSummary GenTransactionSummaryData(IEnumerable<string> incomeGroupNames,
+                                                                       IEnumerable<string> expenditureGroupNames)
+            {
+                var incomeDetails = source.ToCreditDetails(incomeGroupNames);
+                var expenditureDetails = source.ToCreditDetails(expenditureGroupNames);
 
-            var balance = incomeDetails.ToCreditBalance(expenditureDetails);
+                var balance = incomeDetails.ToCreditBalance(expenditureDetails);
 
-            var summaryPct = incomeDetails.ToExpenseSummaryPct(expenditureDetails);
+                var summaryPct = incomeDetails.ToExpenseSummaryPct(expenditureDetails);
 
-            return new TransactionSummary(incomeDetails, expenditureDetails, balance, summaryPct);
+                return new TransactionSummary(incomeDetails, expenditureDetails, balance, summaryPct);
+            }
         }
     }
 }

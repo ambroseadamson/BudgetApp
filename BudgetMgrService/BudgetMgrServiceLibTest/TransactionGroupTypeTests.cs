@@ -48,36 +48,27 @@ namespace BudgetMgrServiceLibTest
             Func<Transaction, string> genDebitName = (currTrans) => $"*{currTrans.Description}*";
 
             var applyDateStamp = PropertyLens<Transaction, DateTime, Transaction>.Of(
-                currTrans => currTrans.DateStamp, 
-                (currTrans, dateStamp) =>
-                {
-                    currTrans = currTrans with { DateStamp = dateStamp };
-                    return currTrans;
-                }
+                currTrans => currTrans.DateStamp,
+                (currTrans, dateStamp) => new Transaction(
+                    currTrans.Id, dateStamp, currTrans.TransType, currTrans.Description, currTrans.Amount)
             );
             
             var applyTransType = PropertyLens<Transaction, string, Transaction>.Of(
-                currTrans => currTrans.TransType, 
-                (currTrans, transType) => {
-                    currTrans = currTrans with { TransType = transType };
-                    return currTrans;
-                }
+                currTrans => currTrans.TransType,
+                (currTrans, transType) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, transType, currTrans.Description, currTrans.Amount)
             );
             
             var applyDebitName = PropertyLens<Transaction, string, Transaction>.Of(
                 currTrans => currTrans.Description,
-                (currTrans, debitName) => {
-                    currTrans = currTrans with { Description = debitName };
-                    return currTrans;
-                }
+                (currTrans, debitName) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, currTrans.TransType, debitName, currTrans.Amount)
             );
             
-            var applyAmount = PropertyLens<Transaction, double, Transaction>.Of(
+            var applyAmount = PropertyLens<Transaction, decimal, Transaction>.Of(
                 currTrans => currTrans.Amount,
-                (currTrans, amount) => {
-                    currTrans = currTrans with { Amount = amount };
-                    return currTrans;
-                }
+                (currTrans, amount) => new Transaction(
+                    currTrans.Id, currTrans.DateStamp, currTrans.TransType, currTrans.Description, amount)
             );
 
             var srcValueFns = new List<Func<Transaction, Transaction>> {
@@ -183,16 +174,16 @@ namespace BudgetMgrServiceLibTest
                 hashCodeGenerator = (x) => (x.GroupName.GetHashCode() + x.GroupType.GetHashCode() + x.Names.GetHashCode())
             };
 
-            FunctionalComparer<CreditTypeIndex> creditTypeRefComparer = new FunctionalComparer<CreditTypeIndex>()
+            FunctionalComparer<CreditTypeReference> creditTypeRefComparer = new FunctionalComparer<CreditTypeReference>()
             {
-                comparer = (x, y) => ((x.Id == y.Id) && (x.TransTypeFK == y.TransTypeFK)),
-                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.TransTypeFK.GetHashCode())
+                comparer = (x, y) => ((x.Id == y.Id) && (x.CreditTransTypeFK == y.CreditTransTypeFK)),
+                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.CreditTransTypeFK.GetHashCode())
             };
 
-            FunctionalComparer<DebitTypeIndex> debitTypeRefComparer = new FunctionalComparer<DebitTypeIndex>()
+            FunctionalComparer<DebitTypeReference> debitTypeRefComparer = new FunctionalComparer<DebitTypeReference>()
             {
-                comparer = (x, y) => ((x.Id == y.Id) && (x.TransTypeFK == y.TransTypeFK)),
-                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.TransTypeFK.GetHashCode())
+                comparer = (x, y) => ((x.Id == y.Id) && (x.DebitTransTypeFK == y.DebitTransTypeFK)),
+                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.DebitTransTypeFK.GetHashCode())
             };
 
             FunctionalComparer<TransType> transTypeComparer = new FunctionalComparer<TransType>()

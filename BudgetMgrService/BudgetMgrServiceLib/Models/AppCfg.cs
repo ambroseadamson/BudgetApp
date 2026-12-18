@@ -8,7 +8,7 @@ namespace BudgetMgrServiceLib.Models
 
         public IEnumerable<string> MiscTransactionNames { set; get; }
 
-        public double MiscTransactionValue { set; get; }
+        public decimal MiscTransactionValue { set; get; }
 
         public IEnumerable<string> Months { set; get; }
         public IEnumerable<string> Years { set; get; }

@@ -12,9 +12,9 @@ namespace BudgetMgrServiceLib.Processors
             return new TransactionCreditDetails(_transactions, _transactions.Sum(currTrans => currTrans.Amount));
         }
 
-        public static double ToCreditBalance(this TransactionCreditDetails income, TransactionCreditDetails expense) => income.Total - expense.Total;
+        public static decimal ToCreditBalance(this TransactionCreditDetails income, TransactionCreditDetails expense) => income.Total - expense.Total;
 
-        public static double ToExpenseSummaryPct(this TransactionCreditDetails income, TransactionCreditDetails expense) => ((income.Total == 0) || (expense.Total == 0)) ? 0 : (expense.Total / income.Total) * 100;
+        public static decimal ToExpenseSummaryPct(this TransactionCreditDetails income, TransactionCreditDetails expense) => ((income.Total == 0) || (expense.Total == 0)) ? 0 : (expense.Total / income.Total) * 100;
 
 
     }

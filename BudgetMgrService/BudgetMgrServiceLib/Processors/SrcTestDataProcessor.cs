@@ -59,7 +59,7 @@ namespace BudgetMgrServiceLib.Processors
         public static IEnumerable<T> AppendMiscTransactions<T>(this IEnumerable<T> transactions,
                                                                TestDataCfg testDataCfg,
                                                                Func<T, TestDataCfg, T> fnGenSrcMiscTransaction,
-                                                               Func<T, string, double, T> fnGenMiscTransaction)
+                                                               Func<T, string, decimal, T> fnGenMiscTransaction)
         {
             var noOfSrcTransactions = transactions.Count() - testDataCfg.MiscTransactionNames.Count();
             var srcTransactions = transactions.Take(noOfSrcTransactions);

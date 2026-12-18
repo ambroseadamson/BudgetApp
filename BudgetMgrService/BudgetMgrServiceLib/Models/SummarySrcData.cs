@@ -1,4 +1,4 @@
 namespace BudgetMgrServiceLib.Models
 {
-    public record SummarySrcData(string ExpenditureGroupType, double Total, double Balance, double SummaryPct);
+    public record SummarySrcData(string ExpenditureGroupType, decimal Total, decimal Balance, decimal SummaryPct);
 }

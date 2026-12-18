@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace BudgetMgrServiceLib.Models
 {
-    public record TransactionCreditDetails(IEnumerable<Transaction> Transactions, double Total);
+    public record TransactionCreditDetails(IEnumerable<Transaction> Transactions, decimal Total);
     public record TransactionResults(string ResultName, IEnumerable<Transaction> Results, string DateRangeURLParam);
-    public record TransactionSummary(TransactionCreditDetails Income, TransactionCreditDetails Expenditure, double Balance, double ExpSummaryPct);
-    public record TransactionSummaryEntry(string Name, double Pct);
+    public record TransactionSummary(TransactionCreditDetails Income, TransactionCreditDetails Expenditure, decimal Balance, decimal ExpSummaryPct);
+    public record TransactionSummaryEntry(string Name, decimal Pct);
 }

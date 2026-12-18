@@ -42,7 +42,7 @@ namespace BudgetMgrWebService.Controllers
                 return BadRequest();
             }
 
-            dataStore.Transactions.AddRange(results.Results.RemoveDuplicates(dataStore.Transactions));
+            dataStore.Transaction.AddRange(results.Results.RemoveDuplicates(dataStore.Transaction));
 
             await dataStore.SaveChangesAsync();
 

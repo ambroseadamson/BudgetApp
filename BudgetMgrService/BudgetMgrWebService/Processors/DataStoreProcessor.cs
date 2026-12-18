@@ -1,6 +1,9 @@
-using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Generators;
+using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
+using Humanizer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Optional;
 
 namespace BudgetMgrWebService.Processors
@@ -12,19 +15,22 @@ namespace BudgetMgrWebService.Processors
         {
             dataStore.Database.EnsureCreated();
 
-            if (dataStore.TransGroups.Any())
+            if (dataStore.TransGroupReference.Any())
             {
                 return;
             }
 
             var groupTypesEx = AppCfgProcessor.ToGroupTypesCfgEx(contentFilePath);
-            dataStore.CreditTypesOfInterest.AddRange(groupTypesEx.CreditTypesOfInterest);
-            dataStore.DebitTypesOfInterest.AddRange(groupTypesEx.DebitTypesOfInterest);
-            dataStore.TransNames.AddRange(groupTypesEx.TransNames);
-            dataStore.TransTypes.AddRange(groupTypesEx.TransTypes);
-            dataStore.TransGroupTypes.AddRange(groupTypesEx.TransGroupTypes);
-            dataStore.TransGroups.AddRange(groupTypesEx.TransGroups);
-            dataStore.NameRefs.AddRange(groupTypesEx.NameRefs);
+
+            dataStore.CreditTypeReference.AddRange(groupTypesEx.CreditTypesOfInterest);
+            dataStore.DebitTypeReference.AddRange(groupTypesEx.DebitTypesOfInterest);
+            dataStore.TransName.AddRange(groupTypesEx.TransNames);
+            dataStore.TransType.AddRange(groupTypesEx.TransTypes);
+            dataStore.TransGroupType.AddRange(groupTypesEx.TransGroupTypes);
+            dataStore.TransGroupReference.AddRange(groupTypesEx.TransGroups);
+            dataStore.TransNameReference.AddRange(groupTypesEx.NameRefs); 
+            dataStore.SaveChanges();
+
 
             // The follwing is a temporary solution to seed the database with transactions.
             // This should be via the post SrcData endpoint moving forward, which will be called by the front end to seed the database with transactions.
@@ -35,9 +41,8 @@ namespace BudgetMgrWebService.Processors
             //    var transactions = SrcTestDataProcessor.ObtainTransactionData(genSrcData, testDataCfg, groupTypesEx).ToArray();
             //    dataStore.Transactions.AddRange(transactions);
             //}
-
-            dataStore.SaveChanges();
         }
+
 
         public static IEnumerable<Transaction> FilterByDateRange(this IEnumerable<Transaction> _srcData, string startDate, string endDate)
         {
@@ -60,7 +65,7 @@ namespace BudgetMgrWebService.Processors
         public static TransactionContent CreateTransactionContnent(this DataStore dbContext)
         {
             var groupTypeCfg = dbContext.ToGroupTypeCfgEx();
-            var transactions = Option.Some<IEnumerable<Transaction>>(dbContext.Transactions.ToArray());
+            var transactions = Option.Some<IEnumerable<Transaction>>(dbContext.Transaction.ToArray());
 
 
             var incomeGroupNames = groupTypeCfg.ToTotalIncomeGroup(transactions).Names.ToArray();

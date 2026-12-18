@@ -40,21 +40,21 @@ namespace BudgetMgrServiceLib.Processors
             new TransType(8, UnknownTransType)
         ];
 
-        public static readonly CreditTypeIndex[] DefaultCreditTypeRefs = [
-            new CreditTypeIndex(1, 1)
+        public static readonly CreditTypeReference[] DefaultCreditTypeRefs = [
+            new CreditTypeReference(1, 1)
         ];
 
-        public static readonly DebitTypeIndex[] DefaultDebitTypeRefs = [
-            new DebitTypeIndex(1, 2),
-            new DebitTypeIndex(2, 3),
-            new DebitTypeIndex(3, 4),
-            new DebitTypeIndex(4, 5),
-            new DebitTypeIndex(5, 6),
-            new DebitTypeIndex(6, 7),
-            new DebitTypeIndex(7, 8)
+        public static readonly DebitTypeReference[] DefaultDebitTypeRefs = [
+            new DebitTypeReference(1, 2),
+            new DebitTypeReference(2, 3),
+            new DebitTypeReference(3, 4),
+            new DebitTypeReference(4, 5),
+            new DebitTypeReference(5, 6),
+            new DebitTypeReference(6, 7),
+            new DebitTypeReference(7, 8)
         ];
 
-        private static Option<IEnumerable<TransactionGroupIndex>> DefaultTransGroup = Option.None<IEnumerable<TransactionGroupIndex>>();
+        private static Option<IEnumerable<TransGroupReference>> DefaultTransGroup = Option.None<IEnumerable<TransGroupReference>>();
 
         private static Option<string> DefaultGroupName = Option.None<string>();
 
@@ -62,16 +62,16 @@ namespace BudgetMgrServiceLib.Processors
 
         public static GroupUpdateSourceReferences CreateUpdateSourceReferences(Option<IEnumerable<TransName>> transNamesToAdd,
                                                                                Option<IEnumerable<long>> nameRefsToRemove,
-                                                                               Option<IEnumerable<TransactionNameIndex>> nameRefsToAdd,
-                                                                               Option<IEnumerable<TransactionGroupIndex>> transGroupsToAdd)
+                                                                               Option<IEnumerable<TransNameReference>> nameRefsToAdd,
+                                                                               Option<IEnumerable<TransGroupReference>> transGroupsToAdd)
 
         {
             return new GroupUpdateSourceReferences(transGroupsToAdd, transNamesToAdd, nameRefsToRemove, nameRefsToAdd);
         }
 
         public static UpdatedGroupSources CreateUpdatedGroupSources(Option<IEnumerable<TransName>> transNames,
-                                                                    IEnumerable<TransactionNameIndex> nameRefs,
-                                                                    IEnumerable<TransactionGroupIndex> transGroups)
+                                                                    IEnumerable<TransNameReference> nameRefs,
+                                                                    IEnumerable<TransGroupReference> transGroups)
 
         {
             return new UpdatedGroupSources(nameRefs,transNames,transGroups);
@@ -129,25 +129,25 @@ namespace BudgetMgrServiceLib.Processors
                                 .ToArray();
         }
 
-        public static IEnumerable<TransactionGroupIndex> ObtainTransGroups(this IEnumerable<TransactionGroupCfg> transGroupSrc, GroupTypesCfgEx groupTypesCfg = null)
+        public static IEnumerable<TransGroupReference> ObtainTransGroups(this IEnumerable<TransactionGroupCfg> transGroupSrc, GroupTypesCfgEx groupTypesCfg = null)
         {
-            return transGroupSrc.Select(transGroup => new TransactionGroupIndex(
+            return transGroupSrc.Select(transGroup => new TransGroupReference(
                 TransactionGroupTypeProcessor.DefaultId,
                 transGroup.GroupName,
                 groupTypesCfg.TransGroupTypes.First(groupType => groupType.Type == transGroup.GroupType).Id
             ));
         }
 
-        public static IEnumerable<TransactionGroupIndex> GenTransGroupsToRemove(this IEnumerable<TransactionGroupCfg> removeSrc, GroupTypesCfgEx groupTypesCfg)
+        public static IEnumerable<TransGroupReference> GenTransGroupsToRemove(this IEnumerable<TransactionGroupCfg> removeSrc, GroupTypesCfgEx groupTypesCfg)
         {
             var transGroupsToRemove = removeSrc.ObtainTransGroups(groupTypesCfg);
 
             return groupTypesCfg.TransGroups.GenerateUniqueIds(transGroupsToRemove, (transGroup) => (int)transGroup.Id)
-                                .Zip(transGroupsToRemove, (id, transGroup) => transGroup with { Id = id })
+                                .Zip(transGroupsToRemove, (id, transGroup) => new TransGroupReference(id, transGroup.GroupName, transGroup.TransGroupRefTypeFK))
                                 .ToArray();
         }
 
-        public static IEnumerable<TransactionGroupIndex> GenTransGroupsToAdd(this IEnumerable<TransactionGroupCfg> addSrc, GroupTypesCfgEx groupTypesCfg)
+        public static IEnumerable<TransGroupReference> GenTransGroupsToAdd(this IEnumerable<TransactionGroupCfg> addSrc, GroupTypesCfgEx groupTypesCfg)
         {
             var transGroupsToAdd = addSrc.ObtainTransGroups(groupTypesCfg)
                                          .Where(group => groupTypesCfg.TransGroups.Any(transGroup => group.GroupName == transGroup.GroupName) == false)
@@ -155,7 +155,7 @@ namespace BudgetMgrServiceLib.Processors
 
 
             return groupTypesCfg.TransGroups.GenerateUniqueIds(transGroupsToAdd, (transGroup) => (int)transGroup.Id)
-                                .Zip(transGroupsToAdd, (id, transGroup) => transGroup with { Id = id })
+                                .Zip(transGroupsToAdd, (id, transGroup) => new TransGroupReference(id, transGroup.GroupName, transGroup.TransGroupRefTypeFK))
                                 .ToArray();
         }
 
@@ -163,37 +163,37 @@ namespace BudgetMgrServiceLib.Processors
         {
             return removeSrc.Select(currSrc =>
             {
-                return groupTypesCfg.NameRefs.Where(nameRef => nameRef.TransGroupFK == currSrc.Id)
-                                    .Where(nameRef => currSrc.Names.Any(name => name == transNames.First(transName => nameRef.TransNameFK == transName.Id).Name) == false)
+                return groupTypesCfg.NameRefs.Where(nameRef => nameRef.TransNameRefGroupTypeFK == currSrc.Id)
+                                    .Where(nameRef => currSrc.Names.Any(name => name == transNames.First(transName => nameRef.TransNameRefTransNameFK == transName.Id).Name) == false)
                                     .Select(nameRef => nameRef.Id);
             })
             .Flatten()
             .ToArray();
         }
 
-        public static bool IsValidNameRef(this IEnumerable<TransName> transNames, TransactionNameIndex nameRef, string name)
+        public static bool IsValidNameRef(this IEnumerable<TransName> transNames, TransNameReference nameRef, string name)
         {
-            return (transNames.First(transName => nameRef.TransNameFK == transName.Id).Name == name);
+            return (transNames.First(transName => nameRef.TransNameRefTransNameFK == transName.Id).Name == name);
         }
 
-        public static IEnumerable<TransactionNameIndex> ToNameRefsToAddFromGroup(this TransactionGroupCfg currGroup, IEnumerable<TransName> transNames, IEnumerable<TransactionNameIndex> transNamesRefs)
+        public static IEnumerable<TransNameReference> ToNameRefsToAddFromGroup(this TransactionGroupCfg currGroup, IEnumerable<TransName> transNames, IEnumerable<TransNameReference> transNamesRefs)
         {
             return currGroup.Names.Where(name =>
             {
-                return transNamesRefs.Where(nameRef => nameRef.TransGroupFK == currGroup.Id)
+                return transNamesRefs.Where(nameRef => nameRef.TransNameRefGroupTypeFK == currGroup.Id)
                                      .Any(nameRef => transNames.IsValidNameRef(nameRef, name)) == false;
             })
-            .Select(name => new TransactionNameIndex(0, currGroup.Id, transNames.First(transName => transName.Name == name).Id ));
+            .Select(name => new TransNameReference(0, currGroup.Id, transNames.First(transName => transName.Name == name).Id ));
         }
 
-        public static IEnumerable<TransactionNameIndex> GenNameRefsToAdd(this IEnumerable<TransactionGroupCfg> addSrc, IEnumerable<TransName> transNames, IEnumerable<TransactionNameIndex> transNamesRefs)
+        public static IEnumerable<TransNameReference> GenNameRefsToAdd(this IEnumerable<TransactionGroupCfg> addSrc, IEnumerable<TransName> transNames, IEnumerable<TransNameReference> transNamesRefs)
         {
 
             var nameRefsToAdd = addSrc.Select(currSrc => currSrc.ToNameRefsToAddFromGroup(transNames, transNamesRefs))
                                       .Flatten();
 
             return transNamesRefs.GenerateUniqueIds(nameRefsToAdd, (transName) => (int)transName.Id)
-                                 .Zip(nameRefsToAdd, (id, nameRefToAdd) => new TransactionNameIndex(id, nameRefToAdd.TransGroupFK, nameRefToAdd.TransNameFK))
+                                 .Zip(nameRefsToAdd, (id, nameRefToAdd) => new TransNameReference(id, nameRefToAdd.TransNameRefGroupTypeFK, nameRefToAdd.TransNameRefTransNameFK))
                                  .ToArray();
         }
 
@@ -216,7 +216,7 @@ namespace BudgetMgrServiceLib.Processors
             return groupTypesCfg.UpdateGroupData(groupsToUpdate, DefaultTransGroup);
         }
 
-        public static Tuple<GroupUpdateSourceReferences, UpdatedGroupSources> UpdateGroupData(this GroupTypesCfgEx groupTypesCfg, IEnumerable<TransactionGroupCfg> groupsToUpdate, Option<IEnumerable<TransactionGroupIndex>> transGroupsToAdd)
+        public static Tuple<GroupUpdateSourceReferences, UpdatedGroupSources> UpdateGroupData(this GroupTypesCfgEx groupTypesCfg, IEnumerable<TransactionGroupCfg> groupsToUpdate, Option<IEnumerable<TransGroupReference>> transGroupsToAdd)
         {
             var _updatedTransGroups = transGroupsToAdd.ValueOr(groupTypesCfg.TransGroups.ToArray());
 
@@ -228,7 +228,7 @@ namespace BudgetMgrServiceLib.Processors
 
             var nameRefsToAdd = updatedTransNames.Map(transNames => groupsToUpdate.GenNameRefsToAdd(transNames, groupTypesCfg.NameRefs));
 
-            var unwrappedRefsToAdd = nameRefsToAdd.ValueOr(new List<TransactionNameIndex>() { });
+            var unwrappedRefsToAdd = nameRefsToAdd.ValueOr(new List<TransNameReference>() { });
             var unwrappedRefsToRemove = nameRefsToRemove.ValueOr(new List<long>() { });
 
             var updatedNameRefs = groupTypesCfg.NameRefs.Where(nameRef => unwrappedRefsToRemove.Any(_nameRefId => _nameRefId == nameRef.Id) == false)
@@ -391,7 +391,7 @@ namespace BudgetMgrServiceLib.Processors
 
         public static IEnumerable<string> ToMiscNamesOfInterestFromCfg(this GroupTypesCfgEx groupTypesCfg)
         {
-            Func<TransactionNameIndex, TransName, bool> hasMatchingNameRef = (nameRef, transName) => nameRef.TransNameFK == transName.Id;
+            Func<TransNameReference, TransName, bool> hasMatchingNameRef = (nameRef, transName) => nameRef.TransNameRefTransNameFK == transName.Id;
 
             return groupTypesCfg.TransNames
                                 .Where(transName => groupTypesCfg.NameRefs.Any(nameRef => hasMatchingNameRef(nameRef, transName)) == false)
@@ -429,14 +429,14 @@ namespace BudgetMgrServiceLib.Processors
         }
 
 
-        public static TransactionGroupCfg FromGroupTypeEx(this TransactionGroupIndex groupTypeEx, GroupTypesCfgEx groupTypesCfg)
+        public static TransactionGroupCfg FromGroupTypeEx(this TransGroupReference groupTypeEx, GroupTypesCfgEx groupTypesCfg)
         {
-            var groupTypeVal = groupTypesCfg.TransGroupTypes.First(transGroupType => transGroupType.Id == groupTypeEx.GroupTypeFK).Type;
+            var groupTypeVal = groupTypesCfg.TransGroupTypes.First(transGroupType => transGroupType.Id == groupTypeEx.TransGroupRefTypeFK).Type;
 
             Func<long, string> toTransNameVal = (fk) => groupTypesCfg.TransNames.First(TransName => TransName.Id == fk).Name;
 
-            var names = groupTypesCfg.NameRefs.Where(transNameRef => transNameRef.TransGroupFK == groupTypeEx.Id)
-                                     .Select(transNameRef => toTransNameVal(transNameRef.TransNameFK))
+            var names = groupTypesCfg.NameRefs.Where(transNameRef => transNameRef.TransNameRefGroupTypeFK == groupTypeEx.Id)
+                                     .Select(transNameRef => toTransNameVal(transNameRef.TransNameRefTransNameFK))
                                      .ToArray();
 
             return new TransactionGroupCfg(groupTypeEx.Id, groupTypeEx.GroupName, groupTypeVal,names);
@@ -449,11 +449,11 @@ namespace BudgetMgrServiceLib.Processors
 
         public static IEnumerable<string> ToCreditTypesOfInterestEx(this GroupTypesCfgEx groupTypesCfg)
         {
-            return groupTypesCfg.CreditTypesOfInterest.Select(creditTypeRef => groupTypesCfg.TransTypes.First(transType => creditTypeRef.TransTypeFK == transType.Id).Type);
+            return groupTypesCfg.CreditTypesOfInterest.Select(creditTypeRef => groupTypesCfg.TransTypes.First(transType => creditTypeRef.CreditTransTypeFK == transType.Id).Type);
         }
         public static IEnumerable<string> ToDebitTypesOfInterestEx(this GroupTypesCfgEx groupTypesCfg)
         {
-            return groupTypesCfg.DebitTypesOfInterest.Select(creditTypeRef => groupTypesCfg.TransTypes.First(transType => creditTypeRef.TransTypeFK == transType.Id).Type);
+            return groupTypesCfg.DebitTypesOfInterest.Select(debitTypeRef => groupTypesCfg.TransTypes.First(transType => debitTypeRef.DebitTransTypeFK == transType.Id).Type);
         }
         public static IEnumerable<string> ToTransTypesEx(this GroupTypesCfgEx groupTypesCfg)
         {

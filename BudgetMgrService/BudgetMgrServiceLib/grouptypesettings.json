@@ -3,37 +3,37 @@
     "CreditTypesOfInterest": [
       {
         "Id": 1,
-        "TransTypeFK": 1
+        "CreditTransTypeFK": 1
       }
     ],
     "DebitTypesOfInterest": [
       {
         "Id": 1,
-        "TransTypeFK": 2
+        "DebitTransTypeFK": 2
       },
       {
         "Id": 2,
-        "TransTypeFK": 3
+        "DebitTransTypeFK": 3
       },
       {
         "Id": 3,
-        "TransTypeFK": 4
+        "DebitTransTypeFK": 4
       },
       {
         "Id": 4,
-        "TransTypeFK": 5
+        "DebitTransTypeFK": 5
       },
       {
         "Id": 5,
-        "TransTypeFK": 6
+        "DebitTransTypeFK": 6
       },
       {
         "Id": 6,
-        "TransTypeFK": 7
+        "DebitTransTypeFK": 7
       },
       {
         "Id": 7,
-        "TransTypeFK": 8
+        "DebitTransTypeFK": 8
       }
     ],
     "TransNames": [
@@ -206,164 +206,164 @@
       {
         "Id": 1,
         "GroupName": "credits",
-        "GroupTypeFK": 1
+        "TransGroupRefTypeFK": 1
       },
       {
         "Id": 2,
         "GroupName": "housekeeping",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       },
       {
         "Id": 3,
         "GroupName": "bills",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       },
       {
         "Id": 4,
         "GroupName": "loans",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       },
       {
         "Id": 5,
         "GroupName": "savings",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       },
       {
         "Id": 6,
         "GroupName": "shopping",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       },
       {
         "Id": 7,
         "GroupName": "misc",
-        "GroupTypeFK": 2
+        "TransGroupRefTypeFK": 2
       }
     ],
     "NameRefs": [
       {
         "Id": 1,
-        "TransGroupFK": 1,
-        "TransNameFK": 1
+        "TransNameRefGroupTypeFK": 1,
+        "TransNameRefTransNameFK": 1
       },
       {
         "Id": 2,
-        "TransGroupFK": 2,
-        "TransNameFK": 2
+        "TransNameRefGroupTypeFK": 2,
+        "TransNameRefTransNameFK": 2
       },
       {
         "Id": 3,
-        "TransGroupFK": 2,
-        "TransNameFK": 3
+        "TransNameRefGroupTypeFK": 2,
+        "TransNameRefTransNameFK": 3
       },
       {
         "Id": 4,
-        "TransGroupFK": 3,
-        "TransNameFK": 4
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 4
       },
       {
         "Id": 5,
-        "TransGroupFK": 3,
-        "TransNameFK": 5
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 5
       },
       {
         "Id": 6,
-        "TransGroupFK": 3,
-        "TransNameFK": 6
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 6
       },
       {
         "Id": 7,
-        "TransGroupFK": 3,
-        "TransNameFK": 7
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 7
       },
       {
         "Id": 8,
-        "TransGroupFK": 3,
-        "TransNameFK": 8
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 8
       },
       {
         "Id": 9,
-        "TransGroupFK": 3,
-        "TransNameFK": 9
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 9
       },
       {
         "Id": 10,
-        "TransGroupFK": 3,
-        "TransNameFK": 10
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 10
       },
       {
         "Id": 11,
-        "TransGroupFK": 3,
-        "TransNameFK": 11
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 11
       },
       {
         "Id": 12,
-        "TransGroupFK": 3,
-        "TransNameFK": 12
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 12
       },
       {
         "Id": 13,
-        "TransGroupFK": 3,
-        "TransNameFK": 13
+        "TransNameRefGroupTypeFK": 3,
+        "TransNameRefTransNameFK": 13
       },
       {
         "Id": 14,
-        "TransGroupFK": 4,
-        "TransNameFK": 14
+        "TransNameRefGroupTypeFK": 4,
+        "TransNameRefTransNameFK": 14
       },
       {
         "Id": 15,
-        "TransGroupFK": 4,
-        "TransNameFK": 15
+        "TransNameRefGroupTypeFK": 4,
+        "TransNameRefTransNameFK": 15
       },
       {
         "Id": 16,
-        "TransGroupFK": 4,
-        "TransNameFK": 16
+        "TransNameRefGroupTypeFK": 4,
+        "TransNameRefTransNameFK": 16
       },
       {
         "Id": 17,
-        "TransGroupFK": 4,
-        "TransNameFK": 17
+        "TransNameRefGroupTypeFK": 4,
+        "TransNameRefTransNameFK": 17
       },
       {
         "Id": 20,
-        "TransGroupFK": 5,
-        "TransNameFK": 20
+        "TransNameRefGroupTypeFK": 5,
+        "TransNameRefTransNameFK": 20
       },
       {
         "Id": 22,
-        "TransGroupFK": 6,
-        "TransNameFK": 22
+        "TransNameRefGroupTypeFK": 6,
+        "TransNameRefTransNameFK": 22
       },
       {
         "Id": 27,
-        "TransGroupFK": 6,
-        "TransNameFK": 23
+        "TransNameRefGroupTypeFK": 6,
+        "TransNameRefTransNameFK": 23
       },
       {
         "Id": 24,
-        "TransGroupFK": 6,
-        "TransNameFK": 24
+        "TransNameRefGroupTypeFK": 6,
+        "TransNameRefTransNameFK": 24
       },
       {
         "Id": 25,
-        "TransGroupFK": 6,
-        "TransNameFK": 25
+        "TransNameRefGroupTypeFK": 6,
+        "TransNameRefTransNameFK": 25
       },
       {
         "Id": 26,
-        "TransGroupFK": 7,
-        "TransNameFK": 28
+        "TransNameRefGroupTypeFK": 7,
+        "TransNameRefTransNameFK": 28
       },
       {
         "Id": 27,
-        "TransGroupFK": 7,
-        "TransNameFK": 29
+        "TransNameRefGroupTypeFK": 7,
+        "TransNameRefTransNameFK": 29
       },
       {
         "Id": 28,
-        "TransGroupFK": 7,
-        "TransNameFK": 30
+        "TransNameRefGroupTypeFK": 7,
+        "TransNameRefTransNameFK": 30
       }
     ]
   }

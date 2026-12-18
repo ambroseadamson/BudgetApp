@@ -11,7 +11,7 @@ namespace BudgetMgrWebService.Processors
 
         public static IEnumerable<Transaction> ApplyUniqueIds(this DataStore context, IEnumerable<Transaction> transactions)
         {
-            var ids = context.Transactions.GenerateUniqueIds(transactions, (trans) => (int)trans.Id).ToArray();
+            var ids = context.Transaction.GenerateUniqueIds(transactions, (trans) => (int)trans.Id).ToArray();
             return transactions.Zip(ids, ApplyUniqueId);
         }
 

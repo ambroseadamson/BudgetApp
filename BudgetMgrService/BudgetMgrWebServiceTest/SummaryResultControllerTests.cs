@@ -20,13 +20,13 @@ namespace BudgetMgrWebServiceTest
                 .Options;
 
             var dataStore = new DataStore(options);
-            dataStore.CreditTypesOfInterest.AddRange(TestCfgDataSet.groupTypesCfg.CreditTypesOfInterest);
-            dataStore.DebitTypesOfInterest.AddRange(TestCfgDataSet.groupTypesCfg.DebitTypesOfInterest);
-            dataStore.TransNames.AddRange(TestCfgDataSet.groupTypesCfg.TransNames);
-            dataStore.TransTypes.AddRange(TestCfgDataSet.groupTypesCfg.TransTypes);
-            dataStore.TransGroupTypes.AddRange(TestCfgDataSet.groupTypesCfg.TransGroupTypes);
-            dataStore.TransGroups.AddRange(TestCfgDataSet.groupTypesCfg.TransGroups);
-            dataStore.NameRefs.AddRange(TestCfgDataSet.groupTypesCfg.NameRefs);
+            dataStore.CreditTypeReference.AddRange(TestCfgDataSet.groupTypesCfg.CreditTypesOfInterest);
+            dataStore.DebitTypeReference.AddRange(TestCfgDataSet.groupTypesCfg.DebitTypesOfInterest);
+            dataStore.TransName.AddRange(TestCfgDataSet.groupTypesCfg.TransNames);
+            dataStore.TransType.AddRange(TestCfgDataSet.groupTypesCfg.TransTypes);
+            dataStore.TransGroupType.AddRange(TestCfgDataSet.groupTypesCfg.TransGroupTypes);
+            dataStore.TransGroupReference.AddRange(TestCfgDataSet.groupTypesCfg.TransGroups);
+            dataStore.TransNameReference.AddRange(TestCfgDataSet.groupTypesCfg.NameRefs);
             return dataStore;
         }
 
@@ -52,7 +52,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);
@@ -71,7 +71,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);
@@ -92,7 +92,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);
@@ -114,7 +114,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);
@@ -135,7 +135,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);
@@ -156,7 +156,7 @@ namespace BudgetMgrWebServiceTest
         {
             // Arrange
             var dataStore = createDataStore();
-            dataStore.Transactions.AddRange(TestCfgDataSet.fixedTransactions);
+            dataStore.Transaction.AddRange(TestCfgDataSet.fixedTransactions);
             dataStore.SaveChanges();
 
             var controller = new SummaryResultController(dataStore);

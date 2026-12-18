@@ -13,26 +13,26 @@ namespace BudgetMgrServiceLib.Models
     public record UpdateTransactionName(long Id, string Name);
 
     public record GroupTypesCfgEx(
-        IEnumerable<CreditTypeIndex> CreditTypesOfInterest,
-        IEnumerable<DebitTypeIndex> DebitTypesOfInterest,
+        IEnumerable<CreditTypeReference> CreditTypesOfInterest,
+        IEnumerable<DebitTypeReference> DebitTypesOfInterest,
         IEnumerable<TransName> TransNames,
         IEnumerable<TransType> TransTypes,
         IEnumerable<TransGroupType> TransGroupTypes,
-        IEnumerable<TransactionGroupIndex> TransGroups,
-        IEnumerable<TransactionNameIndex> NameRefs
+        IEnumerable<TransGroupReference> TransGroups,
+        IEnumerable<TransNameReference> NameRefs
     );
 
     public record GroupUpdateSourceReferences(
-        Option<IEnumerable<TransactionGroupIndex>> TransGroupsToAdd,
+        Option<IEnumerable<TransGroupReference>> TransGroupsToAdd,
         Option<IEnumerable<TransName>> TransNamesToAdd,
         Option<IEnumerable<long>> NameRefsToRemove,
-        Option<IEnumerable<TransactionNameIndex>> NameRefsToAdd
+        Option<IEnumerable<TransNameReference>> NameRefsToAdd
     );
 
     public record UpdatedGroupSources(
-        IEnumerable<TransactionNameIndex> UpdatedNameRefs,
+        IEnumerable<TransNameReference> UpdatedNameRefs,
         Option<IEnumerable<TransName>> UpdatedTransNames,
-        IEnumerable<TransactionGroupIndex> UpdatedTransGroups
+        IEnumerable<TransGroupReference> UpdatedTransGroups
     );
 
 }

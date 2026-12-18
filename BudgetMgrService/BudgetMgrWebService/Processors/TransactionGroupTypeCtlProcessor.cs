@@ -24,15 +24,15 @@ namespace BudgetMgrWebService.Processors
 
         public static GroupTypesCfgEx ToGroupTypeCfgEx(this DataStore dbContext)
         {
-            var fnTransNameToUpper = (TransName transName) => transName with { Name = transName.Name.ToUpper() };
+            var fnTransNameToUpper = (TransName transName) => new TransName(transName.Id, transName.Name.ToUpper());
             return new GroupTypesCfgEx(
-                dbContext.CreditTypesOfInterest.ToArray(),
-                dbContext.DebitTypesOfInterest.ToArray(),
-                dbContext.TransNames.Select(fnTransNameToUpper).ToArray(),
-                dbContext.TransTypes.ToArray(),
-                dbContext.TransGroupTypes.ToArray(),
-                dbContext.TransGroups.ToArray(),
-                dbContext.NameRefs.ToArray()
+                dbContext.CreditTypeReference.ToArray(),
+                dbContext.DebitTypeReference.ToArray(),
+                dbContext.TransName.Select(fnTransNameToUpper).ToArray(),
+                dbContext.TransType.ToArray(),
+                dbContext.TransGroupType.ToArray(),
+                dbContext.TransGroupReference.ToArray(),
+                dbContext.TransNameReference.ToArray()
             );
         }
 
@@ -66,24 +66,24 @@ namespace BudgetMgrWebService.Processors
         public static void UpdateGroupDataSource(this Tuple<GroupUpdateSourceReferences, UpdatedGroupSources> updateSourceReferences,
                                                  DataStore dataStore)
         {
-            updateSourceReferences.Item1.TransGroupsToAdd.MatchSome(groupsToAdd => dataStore.TransGroups.AddRange(groupsToAdd));
+            updateSourceReferences.Item1.TransGroupsToAdd.MatchSome(groupsToAdd => dataStore.TransGroupReference.AddRange(groupsToAdd));
 
-            updateSourceReferences.Item1.TransNamesToAdd.MatchSome(namesToAdd => dataStore.TransNames.AddRange(namesToAdd));
+            updateSourceReferences.Item1.TransNamesToAdd.MatchSome(namesToAdd => dataStore.TransName.AddRange(namesToAdd));
 
             updateSourceReferences.Item1.NameRefsToRemove.MatchSome(nameRefIds =>
             {
                 nameRefIds.ForEach(nameRefId =>
                 {
-                    var nameRefToRemove = dataStore.NameRefs.FirstOrDefault(_nameRef => _nameRef.Id == nameRefId);
+                    var nameRefToRemove = dataStore.TransNameReference.FirstOrDefault(_nameRef => _nameRef.Id == nameRefId);
                     // TODO: replace this with an optional match to avoid null reference exception
                     if (nameRefToRemove != null)
                     {
-                        dataStore.NameRefs.Remove(nameRefToRemove);
+                        dataStore.TransNameReference.Remove(nameRefToRemove);
                     }
                 });
             });
 
-            updateSourceReferences.Item1.NameRefsToAdd.MatchSome(refsToAdd => dataStore.NameRefs.AddRange(refsToAdd));
+            updateSourceReferences.Item1.NameRefsToAdd.MatchSome(refsToAdd => dataStore.TransNameReference.AddRange(refsToAdd));
         }
 
         public static IEnumerable<TransactionGroupCfg> CollateAddedGroupCfgs(this IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
@@ -114,10 +114,10 @@ namespace BudgetMgrWebService.Processors
 
         public static GroupTypesCfgEx InitialiseTransactionGroupCfg(this DataStore dataStore, IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
         {
-            dataStore.TransGroupTypes.AddRange(TransactionGroupTypeProcessor.DefaultTransGroupTypes);
-            dataStore.CreditTypesOfInterest.AddRange(TransactionGroupTypeProcessor.DefaultCreditTypeRefs);
-            dataStore.DebitTypesOfInterest.AddRange(TransactionGroupTypeProcessor.DefaultDebitTypeRefs);
-            dataStore.TransTypes.AddRange(TransactionGroupTypeProcessor.DefaultTransTypes);
+            dataStore.TransGroupType.AddRange(TransactionGroupTypeProcessor.DefaultTransGroupTypes);
+            dataStore.CreditTypeReference.AddRange(TransactionGroupTypeProcessor.DefaultCreditTypeRefs);
+            dataStore.DebitTypeReference.AddRange(TransactionGroupTypeProcessor.DefaultDebitTypeRefs);
+            dataStore.TransType.AddRange(TransactionGroupTypeProcessor.DefaultTransTypes);
             dataStore.SaveChanges();
             return dataStore.ToGroupTypeCfgEx();
         }

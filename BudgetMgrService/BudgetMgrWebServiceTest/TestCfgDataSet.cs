@@ -38,56 +38,56 @@ namespace BudgetMgrWebServiceTest
 
         public static readonly GroupTypesCfgEx groupTypesCfg = new GroupTypesCfgEx(
             CreditTypesOfInterest: [
-                new CreditTypeIndex(1, 1)
+                new CreditTypeReference(1, 1)
             ],
             DebitTypesOfInterest: [
-                new DebitTypeIndex(1, 2),
-                new DebitTypeIndex(2, 3),
-                new DebitTypeIndex(3, 4),
-                new DebitTypeIndex(4, 5),
-                new DebitTypeIndex(5, 6),
-                new DebitTypeIndex(6, 7),
-                new DebitTypeIndex(7, 8)
+                new DebitTypeReference(1, 2),
+                new DebitTypeReference(2, 3),
+                new DebitTypeReference(3, 4),
+                new DebitTypeReference(4, 5),
+                new DebitTypeReference(5, 6),
+                new DebitTypeReference(6, 7),
+                new DebitTypeReference(7, 8)
             ],
             NameRefs: [
-                new TransactionNameIndex(1, 1, 1),
-                new TransactionNameIndex(2, 2, 2),
-                new TransactionNameIndex(3, 2, 3),
-                new TransactionNameIndex(4, 3, 4),
-                new TransactionNameIndex(5, 3, 5),
-                new TransactionNameIndex(6, 3, 6),
-                new TransactionNameIndex(7, 3, 7),
-                new TransactionNameIndex(8, 3, 8),
-                new TransactionNameIndex(9, 3, 9),
-                new TransactionNameIndex(10, 3, 10),
-                new TransactionNameIndex(11, 3, 11),
-                new TransactionNameIndex(12, 3, 12),
-                new TransactionNameIndex(13, 3, 13),
-                new TransactionNameIndex(14, 4, 14),
-                new TransactionNameIndex(15, 4, 15),
-                new TransactionNameIndex(16, 4, 16),
-                new TransactionNameIndex(17, 4, 17),
-                new TransactionNameIndex(20, 5, 20),
-                new TransactionNameIndex(22, 6, 22),
-                new TransactionNameIndex(23, 6, 23),
-                new TransactionNameIndex(24, 6, 24),
-                new TransactionNameIndex(25, 6, 25),
-                new TransactionNameIndex(26, 7, 28),
-                new TransactionNameIndex(27, 7, 29),
-                new TransactionNameIndex(28, 7, 30)
+                new TransNameReference(1, 1, 1),
+                new TransNameReference(2, 2, 2),
+                new TransNameReference(3, 2, 3),
+                new TransNameReference(4, 3, 4),
+                new TransNameReference(5, 3, 5),
+                new TransNameReference(6, 3, 6),
+                new TransNameReference(7, 3, 7),
+                new TransNameReference(8, 3, 8),
+                new TransNameReference(9, 3, 9),
+                new TransNameReference(10, 3, 10),
+                new TransNameReference(11, 3, 11),
+                new TransNameReference(12, 3, 12),
+                new TransNameReference(13, 3, 13),
+                new TransNameReference(14, 4, 14),
+                new TransNameReference(15, 4, 15),
+                new TransNameReference(16, 4, 16),
+                new TransNameReference(17, 4, 17),
+                new TransNameReference(20, 5, 20),
+                new TransNameReference(22, 6, 22),
+                new TransNameReference(23, 6, 23),
+                new TransNameReference(24, 6, 24),
+                new TransNameReference(25, 6, 25),
+                new TransNameReference(26, 7, 28),
+                new TransNameReference(27, 7, 29),
+                new TransNameReference(28, 7, 30)
             ],
             TransGroupTypes: [
                 new TransGroupType(1, "income"),
                 new TransGroupType(2, "expense")
             ],
             TransGroups: [
-                new TransactionGroupIndex(1, "credits", 1),
-                new TransactionGroupIndex(2, "housekeeping", 2),
-                new TransactionGroupIndex(3, "bills", 2),
-                new TransactionGroupIndex(4, "loans", 2),
-                new TransactionGroupIndex(5, "savings", 2),
-                new TransactionGroupIndex(6, "shopping", 2),
-                new TransactionGroupIndex(7, "misc", 2)
+                new TransGroupReference(1, "credits", 1),
+                new TransGroupReference(2, "housekeeping", 2),
+                new TransGroupReference(3, "bills", 2),
+                new TransGroupReference(4, "loans", 2),
+                new TransGroupReference(5, "savings", 2),
+                new TransGroupReference(6, "shopping", 2),
+                new TransGroupReference(7, "misc", 2)
             ],
             TransNames: [
                 new TransName(1, "WORK"),
@@ -155,19 +155,19 @@ namespace BudgetMgrWebServiceTest
         ];
 
         public static readonly IReadOnlyList<Transaction> fixedTransactions = [
-            new Transaction(Id:1, DateStamp:new DateTime(2026, 11 ,5), TransType:"BANK CREDIT", Description:"WORK", Amount:1313.0899999999997),
-            new Transaction(Id:2, DateStamp:new DateTime(2026, 11, 1), TransType:"VISA PURCHASE", Description:"MAGAZINE SUBSCRIPTION", Amount:111.9),
-            new Transaction(Id:3, DateStamp:new DateTime(2026, 11,11), TransType:"ATM WITHDRAWAL", Description:"JUNGLE FR", Amount:170.58),
-            new Transaction(Id:4, DateStamp:new DateTime(2026, 11,12), TransType:"ATM WITHDRAWAL", Description:"WATER COMPANY", Amount:190.27),
-            new Transaction(Id:5, DateStamp:new DateTime(2026, 11,12), TransType:"ATM WITHDRAWAL", Description:"CABLE TV", Amount:133.7),
-            new Transaction(Id:6, DateStamp:new DateTime(2026, 11,16), TransType:"VISA PURCHASE", Description:"CABLE TV", Amount:155.85),
-            new Transaction(Id:7, DateStamp:new DateTime(2026, 11,22), TransType:"VISA PURCHASE", Description:"MAGAZINE SUBSCRIPTION", Amount:71.3),
-            new Transaction(Id:8, DateStamp:new DateTime(2026, 11,17), TransType:"UNPAID TRANSACTION FEE", Description:"SAVINGS", Amount:22.79),
-            new Transaction(Id:9, DateStamp:new DateTime(2026, 11,21), TransType:"UNPAID TRANSACTION FEE", Description:"CABLE TV", Amount:86.25),
-            new Transaction(Id:10, DateStamp:new DateTime(2026, 11,26), TransType:"ATM WITHDRAWAL", Description:"MISC TRANSACTION 2", Amount:181.12),
-            new Transaction(Id:11, DateStamp:new DateTime(2026, 11,17), TransType:"UNPAID TRANSACTION FEE", Description:"MISC TRANSACTION 1", Amount:10),
-            new Transaction(Id:12, DateStamp:new DateTime(2026, 11,23), TransType:"UNPAID TRANSACTION FEE", Description:"MISC TRANSACTION 2", Amount:10),
-            new Transaction(Id:13, DateStamp:new DateTime(2026, 11,25), TransType:"STANDING ORDER", Description:"MISC TRANSACTION 3", Amount:10)
+            new Transaction(Id:1, DateStamp:new DateTime(2026, 11 ,5), TransType:"BANK CREDIT", Description:"WORK", Amount:(decimal)1313.0899999999997),
+            new Transaction(Id:2, DateStamp:new DateTime(2026, 11, 1), TransType:"VISA PURCHASE", Description:"MAGAZINE SUBSCRIPTION", Amount:(decimal)111.9),
+            new Transaction(Id:3, DateStamp:new DateTime(2026, 11,11), TransType:"ATM WITHDRAWAL", Description:"JUNGLE FR", Amount:(decimal)170.58),
+            new Transaction(Id:4, DateStamp:new DateTime(2026, 11,12), TransType:"ATM WITHDRAWAL", Description:"WATER COMPANY", Amount:(decimal)190.27),
+            new Transaction(Id:5, DateStamp:new DateTime(2026, 11,12), TransType:"ATM WITHDRAWAL", Description:"CABLE TV", Amount:(decimal)133.7),
+            new Transaction(Id:6, DateStamp:new DateTime(2026, 11,16), TransType:"VISA PURCHASE", Description:"CABLE TV", Amount:(decimal)155.85),
+            new Transaction(Id:7, DateStamp:new DateTime(2026, 11,22), TransType:"VISA PURCHASE", Description:"MAGAZINE SUBSCRIPTION", Amount:(decimal)71.3),
+            new Transaction(Id:8, DateStamp:new DateTime(2026, 11,17), TransType:"UNPAID TRANSACTION FEE", Description:"SAVINGS", Amount:(decimal)22.79),
+            new Transaction(Id:9, DateStamp:new DateTime(2026, 11,21), TransType:"UNPAID TRANSACTION FEE", Description:"CABLE TV", Amount:(decimal)86.25),
+            new Transaction(Id:10, DateStamp:new DateTime(2026, 11,26), TransType:"ATM WITHDRAWAL", Description:"MISC TRANSACTION 2", Amount:(decimal)181.12),
+            new Transaction(Id:11, DateStamp:new DateTime(2026, 11,17), TransType:"UNPAID TRANSACTION FEE", Description:"MISC TRANSACTION 1", Amount:(decimal)10),
+            new Transaction(Id:12, DateStamp:new DateTime(2026, 11,23), TransType:"UNPAID TRANSACTION FEE", Description:"MISC TRANSACTION 2", Amount:(decimal)10),
+            new Transaction(Id:13, DateStamp:new DateTime(2026, 11,25), TransType:"STANDING ORDER", Description:"MISC TRANSACTION 3", Amount:(decimal)10)
         ];
 
         public static readonly TransactionGroupCfg[] fixedCfgData = [

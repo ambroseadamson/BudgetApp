@@ -11,7 +11,7 @@ namespace BudgetMgrServiceLib.Processors
     public static class AppCfgProcessor
     {
         public static string DefaultGroupTypeCfgFileName = "grouptypesettings";
-        public static double ToTransAmount(this TestDataCfg testDataCfg, int pounds, int pence) => Double.Parse($"{pounds}.{pence}");
+        public static decimal ToTransAmount(this TestDataCfg testDataCfg, int pounds, int pence) => Decimal.Parse($"{pounds}.{pence}");
 
         public static int ToYearVal(this Random rnd, TestDataCfg testDataCfg)
         {
@@ -49,7 +49,7 @@ namespace BudgetMgrServiceLib.Processors
 
         public static GroupTypesCfgEx ToGroupTypesCfgEx(string cfgFilePath = "")
         {
-            var fnTransNameToUpper = (TransName transName) => transName with { Name = transName.Name.ToUpper() };
+            var fnTransNameToUpper = (TransName transName) => new TransName(transName.Id, transName.Name.ToUpper());
             var cfgData = ToCfgData<GroupTypesCfgEx>(DefaultGroupTypeCfgFileName, "GroupTypesCfgEx", cfgFilePath);
             return new GroupTypesCfgEx(
                 cfgData.CreditTypesOfInterest.ToArray(),

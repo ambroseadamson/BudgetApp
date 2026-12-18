@@ -8,138 +8,133 @@ namespace BudgetMgrServiceLib.Generators
 {
     public static class StatementGenerator
     {
-        public static string FileNamePrefix = "Statement Download-";
-        public static string SrcType = "Statement Download";
-
-        public static SrcData GenStatementData(this TestDataCfg testDataCfg, GroupTypesCfgEx groupTypesCfg, DateTime currentDate, Random rnd)
+        extension(TestDataCfg source)
         {
-            var parseDateFmt = "dd MMM yyyy";
+            public string FileNamePrefix => "Statement Download-";
+            public string SrcType => "Statement Download";
 
-            var debitTypesOfInterest = groupTypesCfg.ToDebitTypesOfInterestEx().Where(debitType => debitType != "CASH RECEIPT");
-
-
-            Func<DateTime> genRndDateStamp = () => new DateTime(currentDate.Year, currentDate.Month, rnd.ToRandomSrcVal(2, 28));
-            Func<string> genRndTransType = () => rnd.RandomElement(debitTypesOfInterest);
-            Func<string> genRndDebitName = () => rnd.RandomElement(groupTypesCfg.ToDebitNamesOfInterestWithDefault());
-            Func<double> genRndCurrencyVal = () => testDataCfg.ToTransAmount(rnd.ToRandomSrcVal(1, 200), rnd.ToRandomSrcVal(0, 99));
-
-            var applyDateStamp = PropertyLens<Transaction, DateTime, Transaction>.Of(
-                currTrans => currTrans.DateStamp, 
-                (currTrans, dateStamp) => { 
-                    currTrans = currTrans with { DateStamp = dateStamp };
-                    return currTrans;
-                }
-            );
-            
-            var applyTransType = PropertyLens<Transaction, string, Transaction>.Of(
-                currTrans => currTrans.TransType, 
-                (currTrans, transType) => {
-                    currTrans = currTrans with { TransType = transType };
-                    return currTrans;
-                }
-            );
-
-            var applyDebitName = PropertyLens<Transaction, string, Transaction>.Of(
-                currTrans => currTrans.Description,
-                (currTrans, debitName) => {
-                    currTrans = currTrans with { Description = debitName };
-                    return currTrans;
-                }
-            );
-            
-            var applyAmount = PropertyLens<Transaction, double, Transaction>.Of(
-                currTrans => currTrans.Amount,
-                (currTrans, amount) => {
-                    currTrans = currTrans with { Amount = amount };
-                    return currTrans;
-                }
-            );
-
-            var srcValueFns = new List<Func<Transaction, Transaction>> {
-                (currTrans) => currTrans.Map(applyDateStamp,genRndDateStamp()),              // DateStamp                
-                (currTrans) => currTrans.Map(applyTransType,genRndTransType()),            // TransType
-                (currTrans) => currTrans.Map(applyDebitName,genRndDebitName()),     // DebitName
-                (currTrans) => currTrans.Map(applyAmount,genRndCurrencyVal())        // Amount in Pounds and Pence
-            };
-
-            Func<IEnumerable<Transaction>, IEnumerable<Transaction>> toCreditTransaction = (transactions) =>
+            public SrcData GenStatementData(GroupTypesCfgEx groupTypesCfg, DateTime currentDate, Random rnd)
             {
-                var transaction = transactions.First();
-                return new List<Transaction>() {
-                    new Transaction(0, transaction.DateStamp, groupTypesCfg.ToTransTypesEx().First(),
-                                    groupTypesCfg.ToCreditNamesOfInterestWithDefault().First(),
-                                    transactions.Select(trans => trans.Amount).Sum())
+                var parseDateFmt = "dd MMM yyyy";
+
+                var debitTypesOfInterest = groupTypesCfg.ToDebitTypesOfInterestEx().Where(debitType => debitType != "CASH RECEIPT");
+
+
+                Func<DateTime> genRndDateStamp = () => new DateTime(currentDate.Year, currentDate.Month, rnd.ToRandomSrcVal(2, 28));
+                Func<string> genRndTransType = () => rnd.RandomElement(debitTypesOfInterest);
+                Func<string> genRndDebitName = () => rnd.RandomElement(groupTypesCfg.ToDebitNamesOfInterestWithDefault());
+                Func<decimal> genRndCurrencyVal = () => source.ToTransAmount(rnd.ToRandomSrcVal(1, 200), rnd.ToRandomSrcVal(0, 99));
+
+                var applyDateStamp = PropertyLens<Transaction, DateTime, Transaction>.Of(
+                    currTrans => currTrans.DateStamp,
+                    (currTrans, dateStamp) => new Transaction(
+                        currTrans.Id, dateStamp, currTrans.TransType, currTrans.Description, currTrans.Amount)
+                );
+
+                var applyTransType = PropertyLens<Transaction, string, Transaction>.Of(
+                    currTrans => currTrans.TransType,
+                    (currTrans, transType) => new Transaction(
+                        currTrans.Id, currTrans.DateStamp, transType, currTrans.Description, currTrans.Amount)
+                );
+
+                var applyDebitName = PropertyLens<Transaction, string, Transaction>.Of(
+                    currTrans => currTrans.Description,
+                    (currTrans, debitName) => new Transaction(
+                        currTrans.Id, currTrans.DateStamp, currTrans.TransType, debitName, currTrans.Amount)
+                );
+
+                var applyAmount = PropertyLens<Transaction, decimal, Transaction>.Of(
+                    currTrans => currTrans.Amount,
+                    (currTrans, amount) => new Transaction(
+                        currTrans.Id, currTrans.DateStamp, currTrans.TransType, currTrans.Description, amount)
+                );
+
+                var srcValueFns = new List<Func<Transaction, Transaction>> {
+                    (currTrans) => currTrans.Map(applyDateStamp,genRndDateStamp()),              // DateStamp                
+                    (currTrans) => currTrans.Map(applyTransType,genRndTransType()),            // TransType
+                    (currTrans) => currTrans.Map(applyDebitName,genRndDebitName()),     // DebitName
+                    (currTrans) => currTrans.Map(applyAmount,genRndCurrencyVal())        // Amount in Pounds and Pence
                 };
-            };
 
-            Func<int, IEnumerable<Transaction>> toTransactions = (noOfTrans) => Enumerable.Range(0, noOfTrans).Select(index => srcValueFns.ToTransaction(new Transaction(0, DateTime.Now, "", "", 0.0)));
-
-            string ToTransactionValString<T>(T val) => string.Format("\"{0}\"", val);
-
-            Func<IEnumerable<string>, Transaction, bool> isTransType = (transTypesOfInterest, transaction) => transTypesOfInterest.Any(_transType => _transType == transaction.TransType);
-
-            Func<IEnumerable<string>, Func<IEnumerable<string>, Transaction, bool>, Transaction, string> asCurrencyValString = (transTypesOfInterest, amountType, transaction) => (amountType(transTypesOfInterest, transaction) == true) ? $"�{transaction.Amount}" : "";
-
-            Func<Transaction, DateTime> date = TransactionProcessor.TransactionDate;
-            Func<Transaction, IEnumerable<string>> asTransactionVals = (transaction) =>
-            {
-                return new List<string>(){
-                    transaction.AsDateStampString(parseDateFmt, date),
-                    transaction.TransType,
-                    transaction.Description,
-                    asCurrencyValString(groupTypesCfg.ToDebitTypesOfInterestEx(), isTransType, transaction),
-                    asCurrencyValString(groupTypesCfg.ToCreditTypesOfInterestEx(), isTransType, transaction),
-                    "�0.00"
+                Func<IEnumerable<Transaction>, IEnumerable<Transaction>> toCreditTransaction = (transactions) =>
+                {
+                    var transaction = transactions.First();
+                    return [
+                        new Transaction(0, transaction.DateStamp, 
+                                        groupTypesCfg.ToTransTypesEx().First(),
+                                        groupTypesCfg.ToCreditNamesOfInterestWithDefault().First(),
+                                        transactions.Select(trans => trans.Amount).Sum())
+                    ];
                 };
-            };
 
-            Func<IEnumerable<string>, string> toTransactionString = (vals) => string.Join(",", vals.Select(val => ToTransactionValString(val)));
+                Func<int, IEnumerable<Transaction>> toTransactions = (noOfTrans) => Enumerable.Range(0, noOfTrans).Select(index => srcValueFns.ToTransaction(new Transaction(0, DateTime.Now, "", "", (decimal)0.0)));
 
-            Func<IEnumerable<Transaction>, IEnumerable<string>> ToTransactionStrings = (transactions) => transactions.Select(asTransactionVals).Select(toTransactionString);
+                string ToTransactionValString<T>(T val) => string.Format("\"{0}\"", val);
 
-            Func<IEnumerable<Transaction>, double> SumAmounts = (transactions) => transactions.Sum(transaction => transaction.Amount);
+                Func<IEnumerable<string>, Transaction, bool> isTransType = (transTypesOfInterest, transaction) => transTypesOfInterest.Any(_transType => _transType == transaction.TransType);
 
-            Func<IEnumerable<Transaction>, IEnumerable<Transaction>> ToTransactionSet = (transactions) => toCreditTransaction(transactions).Concat(transactions.Skip(1));
+                Func<IEnumerable<string>, Func<IEnumerable<string>, Transaction, bool>, Transaction, string> asCurrencyValString = (transTypesOfInterest, amountType, transaction) => (amountType(transTypesOfInterest, transaction) == true) ? $"�{transaction.Amount}" : "";
 
-            // a collection of Transaction values, ordering them by date....
-            Func<Transaction, int> dayOfMonth = TransactionProcessor.DayOfMonth;
+                Func<Transaction, DateTime> date = TransactionProcessor.TransactionDate;
+                Func<Transaction, IEnumerable<string>> asTransactionVals = (transaction) =>
+                {
+                    return [
+                        transaction.AsDateStampString(parseDateFmt, date),
+                        transaction.TransType,
+                        transaction.Description,
+                        asCurrencyValString(groupTypesCfg.ToDebitTypesOfInterestEx(), isTransType, transaction),
+                        asCurrencyValString(groupTypesCfg.ToCreditTypesOfInterestEx(), isTransType, transaction),
+                        "�0.00"
+                    ];
+                };
 
-            Func<Transaction, TestDataCfg, Transaction> genSrcMiscTransaction = (transaction, _testDataCfg) =>
-            {
-                return new Transaction(0,
-                                      transaction.DateStamp,
-                                      transaction.TransType,
-                                      transaction.Description,
-                                      transaction.Amount - testDataCfg.MiscTransactionValue);
-            };
+                Func<IEnumerable<string>, string> toTransactionString = (vals) => string.Join(",", vals.Select(val => ToTransactionValString(val)));
 
-            Func<Transaction, string, double, Transaction> genMiscTransaction = (transaction, miscTransactionName, miscTransactionValue) =>
-            {
-                return new Transaction(0,
-                                      transaction.DateStamp,
-                                      transaction.TransType,
-                                      miscTransactionName,
-                                      miscTransactionValue);
+                Func<IEnumerable<Transaction>, IEnumerable<string>> ToTransactionStrings = (transactions) => transactions.Select(asTransactionVals).Select(toTransactionString);
 
-            };
+                Func<IEnumerable<Transaction>, decimal> SumAmounts = (transactions) => transactions.Sum(transaction => transaction.Amount);
 
-            var _transactions = toTransactions(testDataCfg.TransactionRange().Count())
-                                .ToOrderedTransactions(dayOfMonth)
-                                .AppendMiscTransactions(testDataCfg, genSrcMiscTransaction, genMiscTransaction)
-                                .ToArray();
+                Func<IEnumerable<Transaction>, IEnumerable<Transaction>> ToTransactionSet = (transactions) => toCreditTransaction(transactions).Concat(transactions.Skip(1));
 
-            string[] transactionHeader = {
-                "\"Account Name:\",\"FlexAccount ****97018\"",
-                "\"Account Balance:\",\"£83.91\"",
-                "\"Available Balance: \",\"�30.31\"",
-                "",
-                "\"Date\",\"Transaction type\",\"Description\",\"Paid out\",\"Paid in\",\"Balance\""
-            };
+                // a collection of Transaction values, ordering them by date....
+                Func<Transaction, int> dayOfMonth = TransactionProcessor.DayOfMonth;
 
-            // a collection of Transaction values, prepended with a header and rendered as CSV Rows.... 
-            return new SrcData(transactionHeader.Concat(ToTransactionStrings(ToTransactionSet(_transactions))));
+                Func<Transaction, TestDataCfg, Transaction> genSrcMiscTransaction = (transaction, _testDataCfg) =>
+                {
+                    return new Transaction(0,
+                                          transaction.DateStamp,
+                                          transaction.TransType,
+                                          transaction.Description,
+                                          transaction.Amount - source.MiscTransactionValue);
+                };
+
+                Func<Transaction, string, decimal, Transaction> genMiscTransaction = (transaction, miscTransactionName, miscTransactionValue) =>
+                {
+                    return new Transaction(0,
+                                          transaction.DateStamp,
+                                          transaction.TransType,
+                                          miscTransactionName,
+                                          miscTransactionValue);
+
+                };
+
+                var _transactions = toTransactions(source.TransactionRange().Count())
+                                    .ToOrderedTransactions(dayOfMonth)
+                                    .AppendMiscTransactions(source, genSrcMiscTransaction, genMiscTransaction)
+                                    .ToArray();
+
+                string[] transactionHeader = {
+                    "\"Account Name:\",\"FlexAccount ****97018\"",
+                    "\"Account Balance:\",\"£83.91\"",
+                    "\"Available Balance: \",\"�30.31\"",
+                    "",
+                    "\"Date\",\"Transaction type\",\"Description\",\"Paid out\",\"Paid in\",\"Balance\""
+                };
+
+                // a collection of Transaction values, prepended with a header and rendered as CSV Rows.... 
+                return new SrcData(transactionHeader.Concat(ToTransactionStrings(ToTransactionSet(_transactions))));
+            }
+
         }
-
-
     }
 }
