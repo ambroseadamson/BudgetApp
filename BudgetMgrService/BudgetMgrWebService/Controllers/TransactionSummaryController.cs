@@ -1,4 +1,5 @@
 using BudgetMgrServiceLib.Models;
+using BudgetMgrWebService.Data;
 using BudgetMgrWebService.Processors;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,8 +9,8 @@ namespace BudgetMgrWebService.Controllers
     [ApiController]
     public class TransactionSummaryController : ControllerBase
     {
-        private readonly DataStore dataStore;
-        public TransactionSummaryController(DataStore dataStore)
+        private readonly DataStoreContext dataStore;
+        public TransactionSummaryController(DataStoreContext dataStore)
         {
             this.dataStore = dataStore;
         }

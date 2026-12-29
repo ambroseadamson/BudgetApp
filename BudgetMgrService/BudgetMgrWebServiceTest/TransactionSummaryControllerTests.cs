@@ -1,6 +1,7 @@
 ﻿using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
 using BudgetMgrWebService.Controllers;
+using BudgetMgrWebService.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,13 +10,13 @@ namespace BudgetMgrWebServiceTest
 {
     public class TransactionSummaryControllerTests
     {
-        private DataStore createDataStore()
+        private DataStoreContext createDataStore()
         {
-            var options = new DbContextOptionsBuilder<DataStore>()
+            var options = new DbContextOptionsBuilder<DataStoreContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options;
 
-            var dataStore = new DataStore(options);
+            var dataStore = new DataStoreContext(options);
             dataStore.CreditTypeReference.AddRange(TestCfgDataSet.groupTypesCfg.CreditTypesOfInterest);
             dataStore.DebitTypeReference.AddRange(TestCfgDataSet.groupTypesCfg.DebitTypesOfInterest);
             dataStore.TransName.AddRange(TestCfgDataSet.groupTypesCfg.TransNames);

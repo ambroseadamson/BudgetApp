@@ -21,9 +21,12 @@ namespace BudgetMgrWebService
                 return;
             }
 
-            document.Components = new OpenApiComponents();
-            document.Components.SecuritySchemes = (IDictionary<string, IOpenApiSecurityScheme>?)new Dictionary<string, OpenApiSecurityScheme>();
-            document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+            document.Components = new OpenApiComponents
+            {
+                SecuritySchemes = (IDictionary<string, IOpenApiSecurityScheme>?)new Dictionary<string, OpenApiSecurityScheme>()
+            };
+
+            document.Components?.SecuritySchemes?["Bearer"] = new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",

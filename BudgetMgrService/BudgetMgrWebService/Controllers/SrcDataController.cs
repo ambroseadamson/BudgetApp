@@ -1,5 +1,6 @@
 ﻿using BudgetMgrServiceLib.Generators;
 using BudgetMgrServiceLib.Models;
+using BudgetMgrWebService.Data;
 using BudgetMgrWebService.Processors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -13,9 +14,9 @@ namespace BudgetMgrWebService.Controllers
     [ApiController]
     public class SrcDataController : ControllerBase
     {
-        private readonly DataStore dataStore;
+        private readonly DataStoreContext dataStore;
 
-        public SrcDataController(DataStore dataStore)
+        public SrcDataController(DataStoreContext dataStore)
         {
             this.dataStore = dataStore;
         }

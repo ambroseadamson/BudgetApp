@@ -1,5 +1,6 @@
 ﻿using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
+using BudgetMgrWebService.Data;
 using Microsoft.AspNetCore.Mvc;
 using Optional;
 
@@ -22,7 +23,7 @@ namespace BudgetMgrWebService.Processors
             transactions.ExcludeIncomeTransactions(content.IncomeGroupNames)
                         .ToKnownNamesOfInterest(TransactionGroupTypeProcessor.ExpenseTransGroupType, content.GroupTypeCfg);
 
-        public static GroupTypesCfgEx ToGroupTypeCfgEx(this DataStore dbContext)
+        public static GroupTypesCfgEx ToGroupTypeCfgEx(this DataStoreContext dbContext)
         {
             var fnTransNameToUpper = (TransName transName) => new TransName(transName.Id, transName.Name.ToUpper());
             return new GroupTypesCfgEx(
@@ -36,7 +37,7 @@ namespace BudgetMgrWebService.Processors
             );
         }
 
-        public static IEnumerable<TransactionGroupCfg> ToTransactionGroupCfgs(this DataStore dataStore, bool addMiscGroupType = true)
+        public static IEnumerable<TransactionGroupCfg> ToTransactionGroupCfgs(this DataStoreContext dataStore, bool addMiscGroupType = true)
         {
             var content = dataStore.CreateTransactionContnent();
             var groups = content.GroupTypeCfg.ToTransNamesEx();
@@ -54,7 +55,7 @@ namespace BudgetMgrWebService.Processors
             return groups.Concat(miscGroup);
         }
 
-        public static Task<ActionResult<IEnumerable<TransactionGroupCfg>>> ToTransactionGroupCfgsAsync(this DataStore dataStore)
+        public static Task<ActionResult<IEnumerable<TransactionGroupCfg>>> ToTransactionGroupCfgsAsync(this DataStoreContext dataStore)
         {
             var transactionGroupCfgs = dataStore.ToTransactionGroupCfgs().ToArray();
 
@@ -64,7 +65,7 @@ namespace BudgetMgrWebService.Processors
         }
 
         public static void UpdateGroupDataSource(this Tuple<GroupUpdateSourceReferences, UpdatedGroupSources> updateSourceReferences,
-                                                 DataStore dataStore)
+                                                 DataStoreContext dataStore)
         {
             updateSourceReferences.Item1.TransGroupsToAdd.MatchSome(groupsToAdd => dataStore.TransGroupReference.AddRange(groupsToAdd));
 
@@ -112,7 +113,7 @@ namespace BudgetMgrWebService.Processors
             }).ToArray();
         }
 
-        public static GroupTypesCfgEx InitialiseTransactionGroupCfg(this DataStore dataStore, IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
+        public static GroupTypesCfgEx InitialiseTransactionGroupCfg(this DataStoreContext dataStore, IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
         {
             dataStore.TransGroupType.AddRange(TransactionGroupTypeProcessor.DefaultTransGroupTypes);
             dataStore.CreditTypeReference.AddRange(TransactionGroupTypeProcessor.DefaultCreditTypeRefs);
@@ -122,7 +123,7 @@ namespace BudgetMgrWebService.Processors
             return dataStore.ToGroupTypeCfgEx();
         }
 
-        public static void UpdateTransactionGroupCfg(this DataStore dataStore, IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
+        public static void UpdateTransactionGroupCfg(this DataStoreContext dataStore, IEnumerable<TransactionGroupCfg> updatedGroupCfgs)
         {
             // persist the groupCfg (which contains the COMPLETE updated data set) to the database, and update the relevant group data source with the new groupCfg data.
             // TODO: Also at the momment, you cannot remove a group type from the database,

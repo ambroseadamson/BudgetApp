@@ -1,5 +1,6 @@
 ﻿using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
+using BudgetMgrWebService.Data;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetMgrWebService.Processors
@@ -28,20 +29,20 @@ namespace BudgetMgrWebService.Processors
                 : content.CreateSummaryResult(materializedTransactions, groupType);
         }
 
-        public static Task<ActionResult<SummaryResult>> ToSummaryResultAsync(this DataStore _dataStore, string? groupType = null)
+        public static Task<ActionResult<SummaryResult>> ToSummaryResultAsync(this DataStoreContext _dataStore, string? groupType = null)
         {
             var content = _dataStore.CreateTransactionContnent();
             return Task.FromResult(CreateSummaryResult(content, content.Transactions, groupType ?? TransactionGroupTypeProcessor.ExpenseTransGroupType)); ;
         }
 
-        public static Task<ActionResult<SummaryResult>> FindSummaryResultAsync(this DataStore _dataStore, string startDate, string endDate)
+        public static Task<ActionResult<SummaryResult>> FindSummaryResultAsync(this DataStoreContext _dataStore, string startDate, string endDate)
         {
             var content = _dataStore.CreateTransactionContnent();
             var transactions = content.Transactions.FilterByDateRange(startDate, endDate);
             return Task.FromResult(CreateSummaryResult(content, transactions, TransactionGroupTypeProcessor.ExpenseTransGroupType));
         }
 
-        public static Task<ActionResult<SummaryResult>> FindSummaryResultAsync(this DataStore _dataStore, string startDate, string endDate, string groupType)
+        public static Task<ActionResult<SummaryResult>> FindSummaryResultAsync(this DataStoreContext _dataStore, string startDate, string endDate, string groupType)
         {
             var content = _dataStore.CreateTransactionContnent();
             var transactions = content.Transactions.FilterByDateRange(startDate, endDate);

@@ -1,6 +1,7 @@
 using BudgetMgrServiceLib.Generators;
 using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
+using BudgetMgrWebService.Data;
 using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
@@ -11,7 +12,7 @@ namespace BudgetMgrWebService.Processors
     public static class DataStoreProcessor
     {
 
-        public static void SeedWithData(this DataStore dataStore, string contentFilePath)
+        public static void SeedWithData(this DataStoreContext dataStore, string contentFilePath)
         {
             dataStore.Database.EnsureCreated();
 
@@ -62,7 +63,7 @@ namespace BudgetMgrWebService.Processors
             };
         }
 
-        public static TransactionContent CreateTransactionContnent(this DataStore dbContext)
+        public static TransactionContent CreateTransactionContnent(this DataStoreContext dbContext)
         {
             var groupTypeCfg = dbContext.ToGroupTypeCfgEx();
             var transactions = Option.Some<IEnumerable<Transaction>>(dbContext.Transaction.ToArray());

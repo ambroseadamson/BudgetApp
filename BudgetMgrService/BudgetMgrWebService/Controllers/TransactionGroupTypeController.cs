@@ -1,14 +1,7 @@
 using BudgetMgrServiceLib.Models;
-using BudgetMgrServiceLib.Processors;
+using BudgetMgrWebService.Data;
 using BudgetMgrWebService.Processors;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace BudgetMgrWebService.Controllers
 {
@@ -16,9 +9,9 @@ namespace BudgetMgrWebService.Controllers
     [ApiController]
     public class TransactionGroupTypeController : ControllerBase
     {
-        private readonly DataStore dataStore;
+        private readonly DataStoreContext dataStore;
 
-        public TransactionGroupTypeController(DataStore dataStore)
+        public TransactionGroupTypeController(DataStoreContext dataStore)
         {
             this.dataStore = dataStore;
         }

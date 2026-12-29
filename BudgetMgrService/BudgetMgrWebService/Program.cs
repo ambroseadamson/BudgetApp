@@ -1,7 +1,9 @@
 using BudgetMgrServiceLib.Models;
 using BudgetMgrWebService;
+using BudgetMgrWebService.Data;
 using BudgetMgrWebService.Processors;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
@@ -37,9 +39,10 @@ builder.Services.AddOpenApi("v1", options =>
 });
 
 builder.Services.AddOptions();
-//builder.Services.AddDbContext<DataStore>(opt => opt.UseInMemoryDatabase("transactions"));
-builder.Services.AddDbContext<DataStore>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DataStore") ?? throw new InvalidOperationException("Connection string 'DataStore' not found.")));
+//builder.Services.AddDbContext<DataStoreContext>(opt => opt.UseInMemoryDatabase("transactions"));
+builder.Services.AddDbContext<DataStoreContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DataStoreContext") ?? throw new InvalidOperationException("Connection string 'DataStoreContext' not found."))
+           .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowSpecificOrigin",
@@ -52,8 +55,8 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    //var dataStore = scope.ServiceProvider.GetRequiredService<DataStore>();
-    var dataStore = new DataStore(scope.ServiceProvider.GetRequiredService<DbContextOptions<DataStore>>());
+    //var dataStore = scope.ServiceProvider.GetRequiredService<DataStoreContext>();
+    var dataStore = new DataStoreContext(scope.ServiceProvider.GetRequiredService<DbContextOptions<DataStoreContext>>());
     dataStore.SeedWithData(app.Environment.ContentRootPath);
 }
 

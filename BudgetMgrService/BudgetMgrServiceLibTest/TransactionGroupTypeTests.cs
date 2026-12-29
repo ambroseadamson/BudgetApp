@@ -176,14 +176,14 @@ namespace BudgetMgrServiceLibTest
 
             FunctionalComparer<CreditTypeReference> creditTypeRefComparer = new FunctionalComparer<CreditTypeReference>()
             {
-                comparer = (x, y) => ((x.Id == y.Id) && (x.CreditTransTypeFK == y.CreditTransTypeFK)),
-                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.CreditTransTypeFK.GetHashCode())
+                comparer = (x, y) => ((x.Id == y.Id) && (x.TransTypeId == y.TransTypeId)),
+                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.TransTypeId.GetHashCode())
             };
 
             FunctionalComparer<DebitTypeReference> debitTypeRefComparer = new FunctionalComparer<DebitTypeReference>()
             {
-                comparer = (x, y) => ((x.Id == y.Id) && (x.DebitTransTypeFK == y.DebitTransTypeFK)),
-                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.DebitTransTypeFK.GetHashCode())
+                comparer = (x, y) => ((x.Id == y.Id) && (x.TransTypeId == y.TransTypeId)),
+                hashCodeGenerator = (x) => (x.Id.GetHashCode() + x.TransTypeId.GetHashCode())
             };
 
             FunctionalComparer<TransType> transTypeComparer = new FunctionalComparer<TransType>()
@@ -205,7 +205,7 @@ namespace BudgetMgrServiceLibTest
 
             var indexes = Enumerable.Range(currentSet.Count() + 1, currentSet.Count()).ToArray();
 
-            Func<long, TransactionGroupCfg, IEnumerable<string>, Option<string>, TransactionGroupCfg> fnToAddedGroup = (id, inputGroupType, updatedNames, groupName) =>
+            Func<int, TransactionGroupCfg, IEnumerable<string>, Option<string>, TransactionGroupCfg> fnToAddedGroup = (id, inputGroupType, updatedNames, groupName) =>
             {
                 return new TransactionGroupCfg(id, groupName.ValueOr(inputGroupType.GroupName), inputGroupType.GroupType, updatedNames.ToArray());
             };

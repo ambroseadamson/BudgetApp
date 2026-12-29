@@ -1,6 +1,7 @@
 ﻿using BudgetMgrServiceLib.Models;
 using BudgetMgrServiceLib.Processors;
 using BudgetMgrWebService.Controllers;
+using BudgetMgrWebService.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,15 +24,15 @@ namespace BudgetMgrWebServiceTest
 
     public class TransactionGroupTypeControllerTests
     {
-        private DataStore createEmptyDataStore()
+        private DataStoreContext createEmptyDataStore()
         {
-            var options = new DbContextOptionsBuilder<DataStore>()
+            var options = new DbContextOptionsBuilder<DataStoreContext>()
                               .UseInMemoryDatabase(Guid.NewGuid().ToString())
                               .Options;
-            return new DataStore(options);
+            return new DataStoreContext(options);
         }
 
-        private DataStore createDataStore()
+        private DataStoreContext createDataStore()
         {
             var dataStore = createEmptyDataStore();
             dataStore.CreditTypeReference.AddRange(TestCfgDataSet.groupTypesCfg.CreditTypesOfInterest);

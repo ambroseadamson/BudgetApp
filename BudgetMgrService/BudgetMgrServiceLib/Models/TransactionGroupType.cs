@@ -8,9 +8,9 @@ namespace BudgetMgrServiceLib.Models
     public record TransactionName(long Id, string TransType, string Name);
 
 
-    public record TransactionGroupCfg(long Id, string GroupName, string GroupType, IEnumerable<string> Names);
+    public record TransactionGroupCfg(int Id, string GroupName, string GroupType, IEnumerable<string> Names);
 
-    public record UpdateTransactionName(long Id, string Name);
+    public record UpdateTransactionName(int Id, string Name);
 
     public record GroupTypesCfgEx(
         IEnumerable<CreditTypeReference> CreditTypesOfInterest,
@@ -25,7 +25,7 @@ namespace BudgetMgrServiceLib.Models
     public record GroupUpdateSourceReferences(
         Option<IEnumerable<TransGroupReference>> TransGroupsToAdd,
         Option<IEnumerable<TransName>> TransNamesToAdd,
-        Option<IEnumerable<long>> NameRefsToRemove,
+        Option<IEnumerable<int>> NameRefsToRemove,
         Option<IEnumerable<TransNameReference>> NameRefsToAdd
     );
 
