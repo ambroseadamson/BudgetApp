@@ -1,5 +1,3 @@
-using BudgetMgrServiceLib.Models;
-
 public class DateFilter
 {
     public DateTime StartDate { set; get; }

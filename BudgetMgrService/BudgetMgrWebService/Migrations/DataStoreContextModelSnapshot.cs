@@ -24,62 +24,68 @@ namespace BudgetMgrWebService.Migrations
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.CreditTypeReference", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<long>("TransTypeId")
-                        .HasColumnType("bigint");
+                    b.Property<int>("TransTypeId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TransTypeId");
 
                     b.ToTable("CreditTypeReference");
                 });
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.DebitTypeReference", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<long>("TransTypeId")
-                        .HasColumnType("bigint");
+                    b.Property<int>("TransTypeId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TransTypeId");
 
                     b.ToTable("DebitTypeReference");
                 });
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.TransGroupReference", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("GroupName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long>("TransGroupTypeId")
-                        .HasColumnType("bigint");
+                    b.Property<int>("TransGroupTypeId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TransGroupTypeId");
 
                     b.ToTable("TransGroupReference");
                 });
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.TransGroupType", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Type")
                         .HasColumnType("nvarchar(max)");
@@ -91,11 +97,11 @@ namespace BudgetMgrWebService.Migrations
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.TransName", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -107,30 +113,34 @@ namespace BudgetMgrWebService.Migrations
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.TransNameReference", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<long>("TransGroupTypeId")
-                        .HasColumnType("bigint");
+                    b.Property<int>("TransGroupTypeId")
+                        .HasColumnType("int");
 
-                    b.Property<long>("TransNameId")
-                        .HasColumnType("bigint");
+                    b.Property<int>("TransNameId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TransGroupTypeId");
+
+                    b.HasIndex("TransNameId");
 
                     b.ToTable("TransNameReference");
                 });
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.TransType", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Type")
                         .HasColumnType("nvarchar(max)");
@@ -142,14 +152,15 @@ namespace BudgetMgrWebService.Migrations
 
             modelBuilder.Entity("BudgetMgrServiceLib.Models.Transaction", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(6, 2)");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("DateStamp")
                         .HasColumnType("datetime2");
@@ -163,6 +174,58 @@ namespace BudgetMgrWebService.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Transaction");
+                });
+
+            modelBuilder.Entity("BudgetMgrServiceLib.Models.CreditTypeReference", b =>
+                {
+                    b.HasOne("BudgetMgrServiceLib.Models.TransType", "TransType")
+                        .WithMany()
+                        .HasForeignKey("TransTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransType");
+                });
+
+            modelBuilder.Entity("BudgetMgrServiceLib.Models.DebitTypeReference", b =>
+                {
+                    b.HasOne("BudgetMgrServiceLib.Models.TransType", "TransType")
+                        .WithMany()
+                        .HasForeignKey("TransTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransType");
+                });
+
+            modelBuilder.Entity("BudgetMgrServiceLib.Models.TransGroupReference", b =>
+                {
+                    b.HasOne("BudgetMgrServiceLib.Models.TransGroupType", "TransGroupType")
+                        .WithMany()
+                        .HasForeignKey("TransGroupTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransGroupType");
+                });
+
+            modelBuilder.Entity("BudgetMgrServiceLib.Models.TransNameReference", b =>
+                {
+                    b.HasOne("BudgetMgrServiceLib.Models.TransGroupType", "TransGroupType")
+                        .WithMany()
+                        .HasForeignKey("TransGroupTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BudgetMgrServiceLib.Models.TransName", "TransName")
+                        .WithMany()
+                        .HasForeignKey("TransNameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransGroupType");
+
+                    b.Navigation("TransName");
                 });
 #pragma warning restore 612, 618
         }

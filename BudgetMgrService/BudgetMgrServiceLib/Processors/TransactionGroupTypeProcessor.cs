@@ -220,7 +220,7 @@ namespace BudgetMgrServiceLib.Processors
         {
             var _updatedTransGroups = transGroupsToAdd.ValueOr(groupTypesCfg.TransGroups.ToArray());
 
-            var transNamesToAdd = Option.Some<IEnumerable<TransName>>(groupsToUpdate.GenTransNamesToAdd(groupTypesCfg));
+            var transNamesToAdd = Option.Some(groupsToUpdate.GenTransNamesToAdd(groupTypesCfg));
 
             var updatedTransNames = transNamesToAdd.Map(namesToAdd => groupTypesCfg.TransNames.Concat(namesToAdd).ToArray());
 
